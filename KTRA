@@ -1,0 +1,454 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Scanner;
+
+// ==================== A. CLASS NHAP LIEU (Utility Class) ====================
+class NhapLieu {
+    // Scanner chi can khoi tao mot lan
+    static Scanner sc = new Scanner(System.in);
+
+    // Xu ly nhap so nguyen
+    public static int nhapSo(String message) {
+        while (true) {
+            try {
+                System.out.print(message);
+                String line = sc.nextLine();
+                if (line.isEmpty()) {
+                    System.out.println("Loi: Khong duoc de trong!");
+                    continue;
+                }
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Loi: Vui long nhap so nguyen!");
+            }
+        }
+    }
+
+    // Xu ly nhap so nguyen duong
+    public static int nhapSoDuong(String message) {
+        while (true) {
+            int so = nhapSo(message);
+            if (so > 0) {
+                return so;
+            }
+            System.out.println("Loi: So phai lon hon 0!");
+        }
+    }
+
+    // Xu ly nhap so thuc
+    public static double nhapSoThuc(String message) {
+        while (true) {
+            try {
+                System.out.print(message);
+                String line = sc.nextLine();
+                if (line.isEmpty()) {
+                    System.out.println("Loi: Khong duoc de trong!");
+                    continue;
+                }
+                // Dung replace de xu ly ca dau phay (,) va dau cham (.) cho so thuc
+                return Double.parseDouble(line.replace(',', '.')); 
+            } catch (NumberFormatException e) {
+                System.out.println("Loi: Vui long nhap so thuc!");
+            }
+        }
+    }
+
+    // Xu ly nhap so thuc duong
+    public static double nhapSoThucDuong(String message) {
+        while (true) {
+            double so = nhapSoThuc(message);
+            if (so > 0) {
+                return so;
+            }
+            System.out.println("Loi: So phai lon hon 0!");
+        }
+    }
+
+    // Xu ly nhap chuoi (khong de trong)
+    public static String nhapChuoi(String message) {
+        String input;
+        do {
+            System.out.print(message);
+            input = sc.nextLine().trim(); 
+            if (input.isEmpty()) {
+                System.out.println("Loi: Khong duoc de trong!");
+            }
+        } while (input.isEmpty());
+        return input;
+    }
+}
+
+// ==================== B. CLASS CD ====================
+class CD {
+    public int maCD;
+    public String tuaCD;
+    public String caSy;
+    public String theLoai = "Chua phan loai"; 
+    public int soBaiHat;
+    public double giaThanh;
+
+    public CD(int maCD, String tuaCD, String caSy, int soBaiHat, double giaThanh) {
+        this.maCD = maCD;
+        this.tuaCD = tuaCD;
+        this.caSy = caSy;
+        this.soBaiHat = soBaiHat;
+        this.giaThanh = giaThanh;
+    }
+}
+
+// ==================== C. CLASS THE LOAI ====================
+class TheLoai {
+    public String tenTheLoai;
+    public ArrayList<CD> danhSachCD = new ArrayList<>();
+
+    public TheLoai(String tenTheLoai) {
+        this.tenTheLoai = tenTheLoai;
+    }
+}
+
+// ==================== D. CLASS QUAN LY CD ====================
+class QuanLyCD {
+    public ArrayList<CD> danhSachCD = new ArrayList<>();
+
+    public boolean kiemTraTrungMa(int maCD) {
+        for (CD cd : danhSachCD) {
+            if (cd.maCD == maCD) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void themCD(int maCD, String tuaCD, String caSy, int soBaiHat, double giaThanh) {
+        CD cd = new CD(maCD, tuaCD, caSy, soBaiHat, giaThanh);
+        danhSachCD.add(cd);
+    }
+
+    public double tinhTongGia() {
+        double tong = 0;
+        for (CD cd : danhSachCD) {
+            tong += cd.giaThanh;
+        }
+        return tong;
+    }
+
+    public void sapXepTheoTua() {
+        Collections.sort(danhSachCD, (cd1, cd2) -> cd1.tuaCD.compareToIgnoreCase(cd2.tuaCD));
+    }
+
+    public ArrayList<CD> timTheoCaSy(String tenCaSy) {
+        ArrayList<CD> ketQua = new ArrayList<>();
+        String tenCaSyLower = tenCaSy.toLowerCase();
+        for (CD cd : danhSachCD) {
+            if (cd.caSy.toLowerCase().contains(tenCaSyLower)) { 
+                ketQua.add(cd);
+            }
+        }
+        return ketQua;
+    }
+}
+
+// ==================== E. CLASS QUAN LY THE LOAI ====================
+class QuanLyTheLoai {
+    public ArrayList<TheLoai> danhSachTheLoai = new ArrayList<>();
+
+    public void themTheLoai(String tenTheLoai) {
+        if (timTheLoai(tenTheLoai) != null) {
+            System.out.println("Loi: The loai **" + tenTheLoai + "** da ton tai!");
+            return;
+        }
+        TheLoai tl = new TheLoai(tenTheLoai);
+        danhSachTheLoai.add(tl);
+        System.out.println("Them the loai **" + tenTheLoai + "** thanh cong!");
+    }
+
+    public TheLoai timTheLoai(String tenTheLoai) {
+        for (TheLoai tl : danhSachTheLoai) {
+            if (tl.tenTheLoai.equalsIgnoreCase(tenTheLoai)) {
+                return tl;
+            }
+        }
+        return null;
+    }
+
+    public boolean themCDVaoTheLoai(String tenTheLoai, CD cd) {
+        TheLoai tl = timTheLoai(tenTheLoai);
+        if (tl != null) {
+            for (CD existing : tl.danhSachCD) {
+                if (existing.maCD == cd.maCD) {
+                    return false; 
+                }
+            }
+            tl.danhSachCD.add(cd);
+            cd.theLoai = tenTheLoai; 
+            return true;
+        }
+        return false;
+    }
+}
+
+// ==================== F. CLASS XU LY (CHUC NANG) ====================
+class XuLy {
+    QuanLyCD qlCD = new QuanLyCD();
+    QuanLyTheLoai qlTL = new QuanLyTheLoai();
+
+    public void inTieuDeBangCD() {
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------");
+        System.out.println("| Ma CD | Tua CD                       | Ca sy              | So bai   | Gia thanh    | The loai                     |");
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------");
+    }
+
+    public void inCD(CD cd) {
+        System.out.printf("| %-5d | %-28s | %-18s | %-8d | %,-12.0f | %-28s |\n", 
+                          cd.maCD, cd.tuaCD, cd.caSy, cd.soBaiHat, cd.giaThanh, cd.theLoai);
+    }
+    
+    public void inChanBangCD() {
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------");
+    }
+    
+    public void themCD() {
+        System.out.println("\n--- Them CD ---");
+        int maCD = NhapLieu.nhapSoDuong("Nhap ma CD (so duong): ");
+        
+        if (qlCD.kiemTraTrungMa(maCD)) {
+            System.out.println("Loi: Ma CD da ton tai!");
+            return;
+        }
+        
+        String tuaCD = NhapLieu.nhapChuoi("Nhap tua CD: ");
+        String caSy = NhapLieu.nhapChuoi("Nhap ten ca sy: ");
+        int soBaiHat = NhapLieu.nhapSoDuong("Nhap so bai hat: ");
+        double giaThanh = NhapLieu.nhapSoThucDuong("Nhap gia thanh: ");
+        
+        qlCD.themCD(maCD, tuaCD, caSy, soBaiHat, giaThanh);
+        System.out.println("Them CD thanh cong!");
+    }
+
+    public void thongKeCD() {
+        System.out.println("\n--- Thong ke CD ---");
+        System.out.println("So luong CD: **" + qlCD.danhSachCD.size() + "**");
+        System.out.printf("Tong gia thanh: **%,.0f VND**\n", qlCD.tinhTongGia());
+    }
+
+    public void sapXepCD() {
+        if (qlCD.danhSachCD.isEmpty()) {
+            System.out.println("Chua co CD nao de sap xep!");
+            return;
+        }
+        qlCD.sapXepTheoTua();
+        System.out.println("Da sap xep CD theo ten! Vui long chon muc **4** de xem ket qua.");
+    }
+
+    public void xemTatCaCD() {
+        System.out.println("\n--- DANH SACH TAT CA CD ---");
+        if (qlCD.danhSachCD.isEmpty()) {
+            System.out.println("Chua co CD nao!");
+            return;
+        }
+        
+        inTieuDeBangCD();
+        for (CD cd : qlCD.danhSachCD) {
+            inCD(cd);
+        }
+        inChanBangCD();
+    }
+
+    public void timCDTheoCaSy() {
+        System.out.println("\n--- Tim CD theo ca sy ---");
+        String tenCaSy = NhapLieu.nhapChuoi("Nhap ten ca sy: ");
+        ArrayList<CD> ketQua = qlCD.timTheoCaSy(tenCaSy);
+        
+        if (ketQua.isEmpty()) {
+            System.out.println("Khong tim thay CD cua ca sy: **" + tenCaSy + "**");
+        } else {
+            System.out.println("\n--- KET QUA TIM KIEM CHO CA SY: " + tenCaSy.toUpperCase() + " ---");
+            inTieuDeBangCD();
+            for (CD cd : ketQua) {
+                inCD(cd);
+            }
+            inChanBangCD();
+        }
+    }
+
+    public void themTheLoai() {
+        System.out.println("\n--- Them the loai ---");
+        String tenTheLoai = NhapLieu.nhapChuoi("Nhap ten the loai: ");
+        qlTL.themTheLoai(tenTheLoai);
+    }
+
+    public void themCDVaoTheLoai() {
+        System.out.println("\n--- Them CD vao the loai ---");
+        
+        if (qlCD.danhSachCD.isEmpty()) {
+            System.out.println("Chua co CD nao trong he thong! Vui long them CD truoc (Muc 1).");
+            return;
+        }
+        if (qlTL.danhSachTheLoai.isEmpty()) {
+            System.out.println("Chua co the loai nao! Vui long tao the loai truoc (Muc 6).");
+            return;
+        }
+        
+        // --- Chon CD ---
+        System.out.println("\n--- Chon CD ---");
+        System.out.println("----------------------------------------------------------");
+        System.out.println("| # | Ma CD | Tua CD                       | Ca sy              |");
+        System.out.println("----------------------------------------------------------");
+        for (int i = 0; i < qlCD.danhSachCD.size(); i++) {
+            CD cd = qlCD.danhSachCD.get(i);
+            System.out.printf("| %-1d | %-5d | %-28s | %-18s |\n", (i+1), cd.maCD, cd.tuaCD, cd.caSy);
+        }
+        System.out.println("----------------------------------------------------------");
+        
+        int chonCD = NhapLieu.nhapSo("Chon CD (theo so thu tu): ") - 1;
+        if (chonCD < 0 || chonCD >= qlCD.danhSachCD.size()) {
+            System.out.println("Loi: Chon CD sai!");
+            return;
+        }
+        
+        // --- Chon The loai ---
+        System.out.println("\n--- Chon The loai ---");
+        System.out.println("--------------------------------");
+        System.out.println("| # | Ten the loai                 |");
+        System.out.println("--------------------------------");
+        for (int i = 0; i < qlTL.danhSachTheLoai.size(); i++) {
+            TheLoai tl = qlTL.danhSachTheLoai.get(i);
+            System.out.printf("| %-1d | %-28s |\n", (i+1), tl.tenTheLoai);
+        }
+        System.out.println("--------------------------------");
+        
+        int chonTL = NhapLieu.nhapSo("Chon the loai (theo so thu tu): ") - 1;
+        if (chonTL < 0 || chonTL >= qlTL.danhSachTheLoai.size()) {
+            System.out.println("Loi: Chon the loai sai!");
+            return;
+        }
+        
+        CD cdChon = qlCD.danhSachCD.get(chonCD);
+        TheLoai tlChon = qlTL.danhSachTheLoai.get(chonTL);
+        
+        if (qlTL.themCDVaoTheLoai(tlChon.tenTheLoai, cdChon)) {
+            System.out.println("Them CD **" + cdChon.tuaCD + "** vao the loai **" + tlChon.tenTheLoai + "** thanh cong!");
+        } else {
+            System.out.println("Loi: CD **" + cdChon.tuaCD + "** da co trong the loai **" + tlChon.tenTheLoai + "** nay!");
+        }
+    }
+
+    public void xemCDTheoTheLoai() {
+        System.out.println("\n--- Xem CD theo the loai ---");
+        String tenTheLoai = NhapLieu.nhapChuoi("Nhap ten the loai: ");
+        TheLoai tl = qlTL.timTheLoai(tenTheLoai);
+        
+        if (tl == null) {
+            System.out.println("Loi: Khong tim thay the loai **" + tenTheLoai + "**!");
+            return;
+        }
+        
+        System.out.println("\n--- THE LOAI: " + tl.tenTheLoai.toUpperCase() + " ---");
+        if (tl.danhSachCD.isEmpty()) {
+            System.out.println("Chua co CD nao trong the loai nay!");
+        } else {
+            inTieuDeBangCD();
+            for (CD cd : tl.danhSachCD) {
+                inCD(cd);
+            }
+            inChanBangCD();
+        }
+    }
+
+    public void thongKeTheLoai() {
+        System.out.println("\n--- THONG KE THEO THE LOAI ---");
+        if (qlTL.danhSachTheLoai.isEmpty()) {
+            System.out.println("Chua co the loai nao!");
+            return;
+        }
+        
+        System.out.println("--------------------------------");
+        System.out.println("| The loai                     | So CD    |");
+        System.out.println("--------------------------------");
+        
+        int tongCD = 0;
+        for (TheLoai tl : qlTL.danhSachTheLoai) {
+            System.out.printf("| %-28s | %-8d |\n", tl.tenTheLoai, tl.danhSachCD.size());
+            tongCD += tl.danhSachCD.size();
+        }
+        
+        System.out.println("--------------------------------");
+        System.out.printf("| **TONG CONG** | **%-8d** |\n", tongCD);
+        System.out.println("--------------------------------");
+    }
+}
+
+// ==================== G. CLASS CHUONG TRINH CHINH (MAIN) ====================
+public class Main { 
+    static XuLy xuLy = new XuLy();
+
+    private static void seedData(XuLy xuLy) {
+        xuLy.qlCD.themCD(101, "Giai dieu thoi gian", "Amee", 10, 150000);
+        xuLy.qlCD.themCD(102, "Trang va cat", "Son Tung MTP", 12, 200000);
+        xuLy.qlCD.themCD(103, "Canh dong tuoi tho", "Duc Phuc", 8, 125000);
+        xuLy.qlCD.themCD(104, "Huong sac mua thu", "Amee", 9, 140000);
+        
+        xuLy.qlTL.themTheLoai("Pop Ballad");
+        xuLy.qlTL.themTheLoai("Nhac tre");
+        xuLy.qlTL.themTheLoai("Dan ca");
+
+        // Gan CD vao the loai
+        TheLoai popBallad = xuLy.qlTL.timTheLoai("Pop Ballad");
+        TheLoai nhacTre = xuLy.qlTL.timTheLoai("Nhac tre");
+        
+        if (popBallad != null) {
+            popBallad.danhSachCD.add(xuLy.qlCD.danhSachCD.get(0)); 
+            xuLy.qlCD.danhSachCD.get(0).theLoai = "Pop Ballad";
+            popBallad.danhSachCD.add(xuLy.qlCD.danhSachCD.get(2)); 
+            xuLy.qlCD.danhSachCD.get(2).theLoai = "Pop Ballad";
+        }
+        
+        if (nhacTre != null) {
+            nhacTre.danhSachCD.add(xuLy.qlCD.danhSachCD.get(1)); 
+            xuLy.qlCD.danhSachCD.get(1).theLoai = "Nhac tre";
+        }
+
+        System.out.println("\n**Da nap 4 CD va 3 The loai gia lap de ban de dang kiem tra!**");
+    }
+
+    public static void main(String[] args) {
+        seedData(xuLy);
+
+        System.out.println("CHAO MUNG DEN VOI CHUONG TRINH QUAN LY CD");
+        while (true) {
+            System.out.println("\n=== MENU QUAN LY ALBUM CD ===");
+            System.out.println("1. Them CD");
+            System.out.println("2. Xem so luong va tong gia");
+            System.out.println("3. Sap xep CD theo tua (Xem ket qua o muc 4)");
+            System.out.println("4. Xem tat ca CD");
+            System.out.println("5. Tim CD theo ca sy");
+            System.out.println("6. Them the loai nhac");
+            System.out.println("7. Them CD vao the loai");
+            System.out.println("8. Xem CD theo the loai");
+            System.out.println("9. Thong ke CD theo the loai");
+            System.out.println("0. Thoat");
+            
+            int chon = NhapLieu.nhapSo("Chon chuc nang: ");
+            
+            switch (chon) {
+                case 1: xuLy.themCD(); break;
+                case 2: xuLy.thongKeCD(); break;
+                case 3: xuLy.sapXepCD(); break;
+                case 4: xuLy.xemTatCaCD(); break;
+                case 5: xuLy.timCDTheoCaSy(); break;
+                case 6: xuLy.themTheLoai(); break;
+                case 7: xuLy.themCDVaoTheLoai(); break;
+                case 8: xuLy.xemCDTheoTheLoai(); break;
+                case 9: xuLy.thongKeTheLoai(); break;
+                case 0: 
+                    System.out.println("Cam on! Chuong trinh ket thuc.");
+                    NhapLieu.sc.close(); 
+                    return;
+                default:
+                    System.out.println("Chon sai! Vui long chon 0-9.");
+            }
+        }
+    }
+}
+
